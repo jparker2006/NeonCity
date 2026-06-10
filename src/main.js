@@ -12,6 +12,7 @@ import { createStreetMaterial } from './materials/streetMaterial.js'
 import { createRain } from './fx/rain.js'
 import { createVehicles } from './fx/vehicles.js'
 import { createHud } from './ui/hud.js'
+import { createAmbience } from './audio/ambience.js'
 
 let cfg = CONFIG
 
@@ -55,8 +56,9 @@ const resolution = createResolution(renderer, post.composer, cfg)
 const stats = createStats(renderer, () => resolution.scale)
 
 const controls = { paused: false, speedMul: 1, altBias: 0 }
+const ambience = createAmbience()
 const hud = createHud(controls, {
-  toggleAudio: () => false
+  toggleAudio: () => ambience.toggle()
 })
 hud.fadeIn()
 
@@ -108,6 +110,7 @@ if (new URLSearchParams(window.location.search).has('debug')) {
     rain,
     vehicles,
     controls,
+    ambience,
     getConfig: () => cfg
   }
 }
