@@ -1,6 +1,6 @@
 // Debug overlay, enabled with ?debug in the URL. Reads renderer.info after
 // the frame renders, so autoReset has not wiped the counts yet.
-export function createStats(renderer) {
+export function createStats(renderer, getScale) {
   if (!new URLSearchParams(window.location.search).has('debug')) {
     return { tick() {} }
   }
@@ -21,7 +21,8 @@ export function createStats(renderer) {
       const r = renderer.info.render
       el.textContent =
         `${(1000 / ema).toFixed(0)} fps  ${ema.toFixed(1)} ms\n` +
-        `calls ${r.calls}  tris ${(r.triangles / 1000).toFixed(1)}k`
+        `calls ${r.calls}  tris ${(r.triangles / 1000).toFixed(1)}k\n` +
+        `scale ${(getScale ? getScale() : 1).toFixed(2)}`
     }
   }
 }

@@ -5,6 +5,8 @@ import { createStats } from './core/stats.js'
 import { createPools } from './pools/pools.js'
 import { ChunkManager } from './world/chunkManager.js'
 import { flightPose } from './camera/flightPath.js'
+import { createPost, applyPostConfig } from './fx/post.js'
+import { createResolution } from './core/resolution.js'
 
 let cfg = CONFIG
 
@@ -36,7 +38,13 @@ scene.add(ground)
 const chunks = new ChunkManager(cfg, pools)
 chunks.init()
 
-const stats = createStats(renderer)
+const post = createPost(renderer, scene, camera, cfg)
+const resolution = createResolution(renderer, post.composer, cfg)
+const stats = createStats(renderer, () => resolution.scale)
+
+// The composer renders several internal passes per frame; autoReset
+// would leave info holding only the last one.
+renderer.info.autoReset = false
 
 let t = 0
 let last = performance.now()
@@ -45,22 +53,34 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min((now - last) / 1000, 0.1)
   last = now
   t += dt
+  renderer.info.reset()
 
   chunks.update(cfg.speed * dt)
   pools.shared.uTime.value = t
   flightPose(t, cfg.camera, camera)
-  renderer.render(scene, camera)
+  post.composer.render(dt)
+  resolution.tick(dt)
   stats.tick(dt)
 })
 
 if (new URLSearchParams(window.location.search).has('debug')) {
-  window.__neon = { scene, chunks, renderer, camera, pools, getConfig: () => cfg }
+  window.__neon = {
+    scene,
+    chunks,
+    renderer,
+    camera,
+    pools,
+    post,
+    resolution,
+    getConfig: () => cfg
+  }
 }
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight
   camera.updateProjectionMatrix()
   renderer.setSize(window.innerWidth, window.innerHeight)
+  resolution.resize()
 })
 
 function applyConfig(next) {
@@ -71,6 +91,7 @@ function applyConfig(next) {
   pools.buildingMaterial.color.setHex(cfg.palette.building)
   pools.skylineMaterial.color.setHex(cfg.palette.building)
   pools.shared.uSignBoost.value = cfg.sign.boost
+  applyPostConfig(post, renderer, cfg)
   groundMaterial.color.setHex(cfg.palette.ground)
   camera.fov = cfg.camera.fov
   camera.updateProjectionMatrix()

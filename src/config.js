@@ -37,7 +37,18 @@ export const CONFIG = {
   },
 
   sign: {
-    boost: 1.35
+    boost: 4.0
+  },
+
+  post: {
+    bloomIntensity: 0.9,
+    bloomRadius: 0.7,
+    bloomThreshold: 1.0,
+    caOffset: 0.0012,
+    vignetteDarkness: 0.35,
+    vignetteOffset: 0.3,
+    grain: 0.05,
+    exposure: 1.1
   },
 
   city: {
