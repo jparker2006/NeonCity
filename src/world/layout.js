@@ -18,14 +18,30 @@ export function buildChunkLayout(chunkIndex, cfg) {
       let height = 18 + rng() * rng() * 80
       if (rng() < 0.08) height = height * 1.6 + 30
       const x = side * (cfg.city.boulevardHalf + 2 + rng() * 5 + depth / 2)
-      corridor.push({
-        x,
-        y: height / 2,
-        z: -(z + lotW / 2),
-        sx: depth,
-        sy: height,
-        sz: lotW
-      })
+      const zc = -(z + lotW / 2)
+      // Towers rise in 1 to 3 tiers with shrinking footprints, the
+      // classic stepped-setback silhouette.
+      const tiers = height > 40 ? 1 + Math.floor(rng() * 2.6) : 1
+      let baseY = 0
+      let left = height
+      let sx = depth
+      let sz = lotW
+      for (let i = 0; i < tiers; i++) {
+        const tierH = i === tiers - 1 ? left : left * (0.45 + rng() * 0.25)
+        corridor.push({
+          x,
+          y: baseY + tierH / 2,
+          z: zc,
+          sx,
+          sy: tierH,
+          sz,
+          seed: 1 + rng() * 255
+        })
+        baseY += tierH
+        left -= tierH
+        sx *= 0.68 + rng() * 0.16
+        sz *= 0.68 + rng() * 0.16
+      }
       z += lotW + 2 + rng() * 8
     }
   }
@@ -40,6 +56,7 @@ export function buildChunkLayout(chunkIndex, cfg) {
         const skip = rng() > 0.82
         const height = 24 + Math.pow(rng(), 1.6) * (90 + row * 35)
         const jitter = (rng() - 0.5) * 22
+        const seed = 1 + rng() * 255
         if (!skip) {
           skyline.push({
             x: side * (baseX + jitter),
@@ -47,7 +64,8 @@ export function buildChunkLayout(chunkIndex, cfg) {
             z: -(z + sz / 2),
             sx,
             sy: height,
-            sz
+            sz,
+            seed
           })
         }
         z += sz + 6 + rng() * 14
@@ -62,8 +80,9 @@ export function buildChunkLayout(chunkIndex, cfg) {
     const z = -rng() * L
     const sx = 26 + rng() * 18
     const sz = 26 + rng() * 18
+    const seed = 1 + rng() * 255
     if (spawn) {
-      skyline.push({ x, y: height / 2, z, sx, sy: height, sz })
+      skyline.push({ x, y: height / 2, z, sx, sy: height, sz, seed })
     }
   }
 

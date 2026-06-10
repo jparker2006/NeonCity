@@ -47,10 +47,15 @@ renderer.setAnimationLoop(() => {
   t += dt
 
   chunks.update(cfg.speed * dt)
+  pools.shared.uTime.value = t
   flightPose(t, cfg.camera, camera)
   renderer.render(scene, camera)
   stats.tick(dt)
 })
+
+if (new URLSearchParams(window.location.search).has('debug')) {
+  window.__neon = { scene, chunks, renderer, camera, pools, getConfig: () => cfg }
+}
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight
@@ -63,7 +68,8 @@ function applyConfig(next) {
   scene.background.setHex(cfg.palette.fog)
   scene.fog.color.setHex(cfg.palette.fog)
   scene.fog.density = cfg.fog.density
-  pools.cityMaterial.color.setHex(cfg.palette.building)
+  pools.buildingMaterial.color.setHex(cfg.palette.building)
+  pools.skylineMaterial.color.setHex(cfg.palette.building)
   groundMaterial.color.setHex(cfg.palette.ground)
   camera.fov = cfg.camera.fov
   camera.updateProjectionMatrix()
