@@ -5,6 +5,7 @@ export function createStats(renderer, getScale) {
     return { tick() {} }
   }
   const el = document.createElement('div')
+  el.id = 'stats'
   el.style.cssText =
     'position:fixed;top:8px;left:8px;color:#9fb8c8;font:12px/1.5 monospace;' +
     'z-index:10;white-space:pre;pointer-events:none;text-shadow:0 1px 2px #000'
