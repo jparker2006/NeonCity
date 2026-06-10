@@ -44,6 +44,10 @@ export const CONFIG = {
     mirrorDim: 0.35
   },
 
+  vehicles: {
+    count: 8
+  },
+
   rain: {
     count: 6000,
     fall: 22,

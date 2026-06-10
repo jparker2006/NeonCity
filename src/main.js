@@ -10,6 +10,7 @@ import { createResolution } from './core/resolution.js'
 import { createMirror } from './pools/mirror.js'
 import { createStreetMaterial } from './materials/streetMaterial.js'
 import { createRain } from './fx/rain.js'
+import { createVehicles } from './fx/vehicles.js'
 
 let cfg = CONFIG
 
@@ -42,6 +43,9 @@ scene.add(street)
 const rain = createRain(cfg, pools.shared)
 scene.add(rain.mesh)
 
+const vehicles = createVehicles(cfg)
+scene.add(vehicles.mesh)
+
 const chunks = new ChunkManager(cfg, pools)
 chunks.init()
 
@@ -66,6 +70,7 @@ renderer.setAnimationLoop(() => {
   pools.shared.uTime.value = t
   flightPose(t, cfg.camera, camera)
   rain.update(camera, cfg)
+  vehicles.update(dt)
   post.composer.render(dt)
   resolution.tick(dt)
   stats.tick(dt)
@@ -82,6 +87,7 @@ if (new URLSearchParams(window.location.search).has('debug')) {
     resolution,
     street,
     rain,
+    vehicles,
     getConfig: () => cfg
   }
 }
