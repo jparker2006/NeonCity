@@ -44,6 +44,16 @@ export const CONFIG = {
     mirrorDim: 0.35
   },
 
+  rain: {
+    count: 6000,
+    fall: 22,
+    wind: 1.5,
+    length: 1.15,
+    width: 0.022,
+    alpha: 0.36,
+    volume: [70, 56, 90]
+  },
+
   post: {
     bloomIntensity: 0.9,
     bloomRadius: 0.7,

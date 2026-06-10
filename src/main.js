@@ -9,6 +9,7 @@ import { createPost, applyPostConfig } from './fx/post.js'
 import { createResolution } from './core/resolution.js'
 import { createMirror } from './pools/mirror.js'
 import { createStreetMaterial } from './materials/streetMaterial.js'
+import { createRain } from './fx/rain.js'
 
 let cfg = CONFIG
 
@@ -38,6 +39,9 @@ street.position.z = -550
 street.renderOrder = -1
 scene.add(street)
 
+const rain = createRain(cfg, pools.shared)
+scene.add(rain.mesh)
+
 const chunks = new ChunkManager(cfg, pools)
 chunks.init()
 
@@ -61,6 +65,7 @@ renderer.setAnimationLoop(() => {
   chunks.update(cfg.speed * dt)
   pools.shared.uTime.value = t
   flightPose(t, cfg.camera, camera)
+  rain.update(camera, cfg)
   post.composer.render(dt)
   resolution.tick(dt)
   stats.tick(dt)
@@ -76,6 +81,7 @@ if (new URLSearchParams(window.location.search).has('debug')) {
     post,
     resolution,
     street,
+    rain,
     getConfig: () => cfg
   }
 }
@@ -99,6 +105,14 @@ function applyConfig(next) {
   streetMaterial.uniforms.uBase.value.setHex(cfg.palette.ground)
   streetMaterial.uniforms.uFogColor.value.setHex(cfg.palette.fog)
   streetMaterial.uniforms.uFogDensity.value = cfg.fog.density
+  const ru = rain.material.uniforms
+  ru.uFall.value = cfg.rain.fall
+  ru.uWind.value = cfg.rain.wind
+  ru.uLen.value = cfg.rain.length
+  ru.uWidth.value = cfg.rain.width
+  ru.uAlpha.value = cfg.rain.alpha
+  ru.uVolume.value.set(...cfg.rain.volume)
+  ru.uFogDensity.value = cfg.fog.density
   applyPostConfig(post, renderer, cfg)
   groundMaterial.color.setHex(cfg.palette.ground)
   camera.fov = cfg.camera.fov
