@@ -14,11 +14,12 @@ function evalSines(terms, t) {
 // Layered sines with analytic derivatives: banking and yaw are computed
 // from the same functions as the drift, so they stay phase-locked and
 // every derivative is continuous. No shake, only drift.
-export function flightPose(t, cam, camera) {
+export function flightPose(t, cam, camera, altBias = 0) {
   const [x, dx] = evalSines(cam.driftX, t)
   const [ySwell, dy] = evalSines(cam.driftY, t)
 
-  camera.position.set(x, cam.baseAltitude + ySwell, 0)
+  const y = Math.max(cam.baseAltitude + ySwell + altBias, 5)
+  camera.position.set(x, y, 0)
 
   const roll = Math.max(-cam.rollMax, Math.min(cam.rollMax, -cam.rollGain * dx))
   camera.rotation.set(

@@ -23,9 +23,9 @@ export function createRain(cfg, shared) {
   return {
     mesh,
     material,
-    update(camera, cfg) {
+    update(camera, scrollSpeed) {
       material.uniforms.uCamPos.value.copy(camera.position)
-      material.uniforms.uScrollSpeed.value = cfg.speed
+      material.uniforms.uScrollSpeed.value = scrollSpeed
     }
   }
 }

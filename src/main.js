@@ -11,6 +11,7 @@ import { createMirror } from './pools/mirror.js'
 import { createStreetMaterial } from './materials/streetMaterial.js'
 import { createRain } from './fx/rain.js'
 import { createVehicles } from './fx/vehicles.js'
+import { createHud } from './ui/hud.js'
 
 let cfg = CONFIG
 
@@ -53,24 +54,42 @@ const post = createPost(renderer, scene, camera, cfg)
 const resolution = createResolution(renderer, post.composer, cfg)
 const stats = createStats(renderer, () => resolution.scale)
 
+const controls = { paused: false, speedMul: 1, altBias: 0 }
+const hud = createHud(controls, {
+  toggleAudio: () => false
+})
+hud.fadeIn()
+
 // The composer renders several internal passes per frame; autoReset
 // would leave info holding only the last one.
 renderer.info.autoReset = false
 
 let t = 0
+let timeScale = 1
+let speedSm = 1
+let altSm = 0
 let last = performance.now()
 renderer.setAnimationLoop(() => {
   const now = performance.now()
   const dt = Math.min((now - last) / 1000, 0.1)
   last = now
-  t += dt
+
+  // Critically damped smoothing: pause eases, speed and altitude
+  // changes glide, nothing ever steps.
+  timeScale += ((controls.paused ? 0 : 1) - timeScale) * (1 - Math.exp(-5 * dt))
+  speedSm += (controls.speedMul - speedSm) * (1 - Math.exp(-3 * dt))
+  altSm += (controls.altBias - altSm) * (1 - Math.exp(-2 * dt))
+
+  const sdt = dt * timeScale
+  t += sdt
   renderer.info.reset()
 
-  chunks.update(cfg.speed * dt)
+  const effSpeed = cfg.speed * speedSm
+  chunks.update(effSpeed * sdt)
   pools.shared.uTime.value = t
-  flightPose(t, cfg.camera, camera)
-  rain.update(camera, cfg)
-  vehicles.update(dt)
+  flightPose(t, cfg.camera, camera, altSm)
+  rain.update(camera, effSpeed)
+  vehicles.update(sdt)
   post.composer.render(dt)
   resolution.tick(dt)
   stats.tick(dt)
@@ -88,6 +107,7 @@ if (new URLSearchParams(window.location.search).has('debug')) {
     street,
     rain,
     vehicles,
+    controls,
     getConfig: () => cfg
   }
 }
