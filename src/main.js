@@ -70,6 +70,7 @@ function applyConfig(next) {
   scene.fog.density = cfg.fog.density
   pools.buildingMaterial.color.setHex(cfg.palette.building)
   pools.skylineMaterial.color.setHex(cfg.palette.building)
+  pools.shared.uSignBoost.value = cfg.sign.boost
   groundMaterial.color.setHex(cfg.palette.ground)
   camera.fov = cfg.camera.fov
   camera.updateProjectionMatrix()

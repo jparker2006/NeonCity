@@ -29,7 +29,15 @@ export const CONFIG = {
 
   pools: {
     corridorPerSlot: 36,
-    skylinePerSlot: 56
+    skylinePerSlot: 56,
+    signsPerSlot: 14,
+    lampsPerSlot: 12,
+    antennasPerSlot: 12,
+    tanksPerSlot: 8
+  },
+
+  sign: {
+    boost: 1.35
   },
 
   city: {
