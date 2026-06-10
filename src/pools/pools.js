@@ -86,7 +86,9 @@ export function createPools(cfg) {
     slots,
     uSlotZ: { value: new Float32Array(slots) },
     uTime: { value: 0 },
-    uSignBoost: { value: cfg.sign.boost }
+    uSignBoost: { value: cfg.sign.boost },
+    uMirrorDim: { value: cfg.street.mirrorDim },
+    uPuddleScroll: { value: 0 }
   }
 
   const buildingMaterial = createBuildingMaterial(cfg, shared)

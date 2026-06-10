@@ -1,20 +1,26 @@
 import * as THREE from 'three'
-import { patchCityShader } from './slotScroll.js'
+import { patchCityShader, MIRROR_WOBBLE, MIRROR_DIM } from './slotScroll.js'
 
 // Corridor buildings: procedural window grid in the fragment shader.
 // Facade UV is in world units (scale extracted from the diagonal of the
 // axis-aligned instance matrix) so window cells stay a constant size on
 // every building. Per-window hash drives lit state, brightness, warmth,
-// and a rare slow on/off gate.
-export function createBuildingMaterial(cfg, shared) {
+// and a rare slow on/off gate. The mirror variant renders the flipped
+// reflection copy: dimmed and wobbled. FrontSide stays correct under
+// the negative group scale because three flips winding automatically
+// when the world matrix determinant is negative.
+export function createBuildingMaterial(cfg, shared, mirror = false) {
   const material = new THREE.MeshBasicMaterial({
     color: cfg.palette.building,
     fog: true
   })
   patchCityShader(material, shared, {
-    cacheKey: 'building',
+    cacheKey: mirror ? 'building-mirror' : 'building',
+    uniforms: mirror ? { uMirrorDim: shared.uMirrorDim } : {},
+    postTransform: mirror ? MIRROR_WOBBLE : '',
     vertexHead: `
 attribute float aSeed;
+${mirror ? 'uniform float uTime;' : ''}
 varying vec2 vWinUv;
 varying float vSeed;
 varying float vLocalY;
@@ -34,6 +40,7 @@ vSeed = aSeed;
 vLocalY = (position.y + 0.5) * bScale.y;`,
     fragmentHead: `
 uniform float uTime;
+${mirror ? 'uniform float uMirrorDim;' : ''}
 varying vec2 vWinUv;
 varying float vSeed;
 varying float vLocalY;
@@ -56,6 +63,7 @@ float winHash(vec2 p) {
   vec3 winColor = mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.78, 0.5), step(0.92, h3));
   float ao = clamp(vLocalY / 22.0, 0.25, 1.0);
   diffuseColor.rgb += inWin * lit * gate * bright * ao * (1.0 - vRoof) * winColor;
+  ${mirror ? MIRROR_DIM : ''}
 }`
   })
   return material

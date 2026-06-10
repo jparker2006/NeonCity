@@ -7,6 +7,8 @@ import { ChunkManager } from './world/chunkManager.js'
 import { flightPose } from './camera/flightPath.js'
 import { createPost, applyPostConfig } from './fx/post.js'
 import { createResolution } from './core/resolution.js'
+import { createMirror } from './pools/mirror.js'
+import { createStreetMaterial } from './materials/streetMaterial.js'
 
 let cfg = CONFIG
 
@@ -26,14 +28,15 @@ camera.rotation.order = 'YXZ'
 const pools = createPools(cfg)
 for (const mesh of pools.meshes) scene.add(mesh)
 
-const groundMaterial = new THREE.MeshBasicMaterial({
-  color: cfg.palette.ground,
-  fog: true
-})
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1600), groundMaterial)
-ground.rotation.x = -Math.PI / 2
-ground.position.z = -550
-scene.add(ground)
+scene.add(createMirror(pools, cfg, pools.shared))
+
+const streetMaterial = createStreetMaterial(cfg, pools.shared)
+const street = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1600), streetMaterial)
+street.rotation.x = -Math.PI / 2
+street.position.z = -550
+// After the mirror (-2), before everything else; seals y < 0 via depth.
+street.renderOrder = -1
+scene.add(street)
 
 const chunks = new ChunkManager(cfg, pools)
 chunks.init()
@@ -72,6 +75,7 @@ if (new URLSearchParams(window.location.search).has('debug')) {
     pools,
     post,
     resolution,
+    street,
     getConfig: () => cfg
   }
 }
@@ -91,6 +95,10 @@ function applyConfig(next) {
   pools.buildingMaterial.color.setHex(cfg.palette.building)
   pools.skylineMaterial.color.setHex(cfg.palette.building)
   pools.shared.uSignBoost.value = cfg.sign.boost
+  pools.shared.uMirrorDim.value = cfg.street.mirrorDim
+  streetMaterial.uniforms.uBase.value.setHex(cfg.palette.ground)
+  streetMaterial.uniforms.uFogColor.value.setHex(cfg.palette.fog)
+  streetMaterial.uniforms.uFogDensity.value = cfg.fog.density
   applyPostConfig(post, renderer, cfg)
   groundMaterial.color.setHex(cfg.palette.ground)
   camera.fov = cfg.camera.fov

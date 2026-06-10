@@ -40,6 +40,10 @@ export const CONFIG = {
     boost: 4.0
   },
 
+  street: {
+    mirrorDim: 0.35
+  },
+
   post: {
     bloomIntensity: 0.9,
     bloomRadius: 0.7,

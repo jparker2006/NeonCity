@@ -11,6 +11,7 @@ export class ChunkManager {
     this.slotZ = pools.uSlotZ.value
     this.chunkOf = new Int32Array(cfg.chunk.slots)
     this.queue = []
+    this.scrollTotal = 0
   }
 
   init() {
@@ -25,6 +26,9 @@ export class ChunkManager {
   update(scrollDelta) {
     const { length: L, slots, recycleZ } = this.cfg.chunk
     const span = slots * L
+    // Puddle noise has world period 300, so the wrapped scroll is seamless.
+    this.scrollTotal = (this.scrollTotal + scrollDelta) % 300
+    this.pools.shared.uPuddleScroll.value = this.scrollTotal
     for (let m = 0; m < slots; m++) {
       this.slotZ[m] += scrollDelta
       if (this.slotZ[m] >= recycleZ) {

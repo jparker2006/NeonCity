@@ -1,21 +1,26 @@
 import * as THREE from 'three'
-import { patchCityShader } from './slotScroll.js'
+import { patchCityShader, MIRROR_WOBBLE, MIRROR_DIM } from './slotScroll.js'
 
 // Emissive neon: per-instance color via instanceColor, per-instance
 // phase (aSeed) and flicker style (aAux). Styles: 0 steady, 1 slow
-// pulse, 2 sputter. uSignBoost lifts colors into HDR once the bloom
-// pipeline lands; before that it stays near 1 so hues do not clip.
-export function createNeonSignMaterial(cfg, shared) {
+// pulse, 2 sputter. uSignBoost lifts colors into HDR for the bloom
+// threshold to bite into.
+export function createNeonSignMaterial(cfg, shared, mirror = false) {
   const material = new THREE.MeshBasicMaterial({
     color: 0xffffff,
     fog: true,
     side: THREE.DoubleSide
   })
   patchCityShader(material, shared, {
-    cacheKey: 'neon',
+    cacheKey: mirror ? 'neon-mirror' : 'neon',
+    uniforms: mirror
+      ? { uSignBoost: shared.uSignBoost, uMirrorDim: shared.uMirrorDim }
+      : { uSignBoost: shared.uSignBoost },
+    postTransform: mirror ? MIRROR_WOBBLE : '',
     vertexHead: `
 attribute float aSeed;
 attribute float aAux;
+${mirror ? 'uniform float uTime;' : ''}
 varying float vPhase;
 varying float vStyle;`,
     vertexMain: `
@@ -24,6 +29,7 @@ vStyle = aAux;`,
     fragmentHead: `
 uniform float uTime;
 uniform float uSignBoost;
+${mirror ? 'uniform float uMirrorDim;' : ''}
 varying float vPhase;
 varying float vStyle;
 float neonHash(vec2 p) {
@@ -39,12 +45,8 @@ float neonHash(vec2 p) {
   float inten = mix(1.0, pulse, s1);
   inten = mix(inten, pulse * buzz * (1.0 - drop * 0.92), s2);
   diffuseColor.rgb *= inten * uSignBoost;
+  ${mirror ? MIRROR_DIM : ''}
 }`
   })
-  const baseOnBeforeCompile = material.onBeforeCompile
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.uSignBoost = shared.uSignBoost
-    baseOnBeforeCompile(shader)
-  }
   return material
 }
